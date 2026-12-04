@@ -3,6 +3,10 @@ import org.bson.Document;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Updates;
+import org.bson.types.ObjectId;
+
 
 public class glavnaForma {
     private JTextField textField1;
@@ -30,6 +34,13 @@ public class glavnaForma {
         ucitajPse();
 
         dodaj.addActionListener(e -> dodajPsa());
+        azuriraj.addActionListener(e -> azurirajPsa());
+
+        tabela.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && tabela.getSelectedRow() != -1) {
+                popuniPoljaIzTabele();
+            }
+        });
     }
 
     public JPanel getGlavniPanel() {
@@ -99,6 +110,59 @@ public class glavnaForma {
                 .append("velicina", velicinaPsa);
 
         MongoKonekcija.getPsiCollection().insertOne(noviPas);
+
+        textField1.setText("");
+        textField2.setText("");
+        textField3.setText("");
+        ucitajPse();
+    }
+    private void popuniPoljaIzTabele() {
+        int red = tabela.getSelectedRow();
+        textField1.setText(tableModel.getValueAt(red, 1).toString());
+        textField2.setText(tableModel.getValueAt(red, 2).toString());
+        textField3.setText(tableModel.getValueAt(red, 3).toString());
+        statusCombo.setSelectedItem(tableModel.getValueAt(red, 4).toString());
+        velicinaCombo.setSelectedItem(tableModel.getValueAt(red, 5).toString());
+    }
+
+    private void azurirajPsa() {
+        int red = tabela.getSelectedRow();
+        if (red == -1) {
+            JOptionPane.showMessageDialog(glavniPanel, "Odaberite psa iz tablice!");
+            return;
+        }
+
+        String imePsa = textField1.getText().trim();
+        String dobTekst = textField2.getText().trim();
+        String pasminaPsa = textField3.getText().trim();
+
+        if (imePsa.isEmpty() || dobTekst.isEmpty() || pasminaPsa.isEmpty()) {
+            JOptionPane.showMessageDialog(glavniPanel, "Sva polja moraju biti popunjena!");
+            return;
+        }
+
+        int dobPsa;
+        try {
+            dobPsa = Integer.parseInt(dobTekst);
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(glavniPanel, "Dob mora biti cijeli broj!");
+            return;
+        }
+
+        String id = tableModel.getValueAt(red, 0).toString();
+        String statusPsa = statusCombo.getSelectedItem().toString();
+        String velicinaPsa = velicinaCombo.getSelectedItem().toString();
+
+        MongoKonekcija.getPsiCollection().updateOne(
+                Filters.eq("_id", new ObjectId(id)),
+                Updates.combine(
+                        Updates.set("ime", imePsa),
+                        Updates.set("dob", dobPsa),
+                        Updates.set("pasmina", pasminaPsa),
+                        Updates.set("status", statusPsa),
+                        Updates.set("velicina", velicinaPsa)
+                )
+        );
 
         textField1.setText("");
         textField2.setText("");
