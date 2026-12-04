@@ -36,6 +36,7 @@ public class glavnaForma {
         dodaj.addActionListener(e -> dodajPsa());
         azuriraj.addActionListener(e -> azurirajPsa());
         obrisi.addActionListener(e -> obrisiPsa());
+        udomi.addActionListener(e -> udomiPsa());
         tabela.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tabela.getSelectedRow() != -1) {
                 popuniPoljaIzTabele();
@@ -195,5 +196,24 @@ public class glavnaForma {
             textField3.setText("");
             ucitajPse();
         }
+    }
+    private void udomiPsa() {
+        int red = tabela.getSelectedRow();
+        if (red == -1) {
+            JOptionPane.showMessageDialog(glavniPanel, "Odaberite psa iz tablice!");
+            return;
+        }
+
+        String id = tableModel.getValueAt(red, 0).toString();
+
+        MongoKonekcija.getPsiCollection().updateOne(
+                Filters.eq("_id", new ObjectId(id)),
+                Updates.set("status", "Udomljen")
+        );
+
+        textField1.setText("");
+        textField2.setText("");
+        textField3.setText("");
+        ucitajPse();
     }
 }
