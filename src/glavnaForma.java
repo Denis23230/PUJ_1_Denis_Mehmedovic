@@ -35,13 +35,15 @@ public class glavnaForma {
 
         dodaj.addActionListener(e -> dodajPsa());
         azuriraj.addActionListener(e -> azurirajPsa());
-
+        obrisi.addActionListener(e -> obrisiPsa());
         tabela.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tabela.getSelectedRow() != -1) {
                 popuniPoljaIzTabele();
             }
         });
     }
+
+
 
     public JPanel getGlavniPanel() {
         return glavniPanel;
@@ -130,6 +132,7 @@ public class glavnaForma {
         if (red == -1) {
             JOptionPane.showMessageDialog(glavniPanel, "Odaberite psa iz tablice!");
             return;
+
         }
 
         String imePsa = textField1.getText().trim();
@@ -168,5 +171,29 @@ public class glavnaForma {
         textField2.setText("");
         textField3.setText("");
         ucitajPse();
+    }
+    private void obrisiPsa() {
+        int red = tabela.getSelectedRow();
+        if (red == -1) {
+            JOptionPane.showMessageDialog(glavniPanel, "Odaberite psa iz tablice!");
+            return;
+        }
+
+        int odgovor = JOptionPane.showConfirmDialog(
+                glavniPanel,
+                "Jeste li sigurni da želite izbrisati ovaj karton?",
+                "Potvrda brisanja",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (odgovor == JOptionPane.YES_OPTION) {
+            String id = tableModel.getValueAt(red, 0).toString();
+            MongoKonekcija.getPsiCollection().deleteOne(Filters.eq("_id", new ObjectId(id)));
+
+            textField1.setText("");
+            textField2.setText("");
+            textField3.setText("");
+            ucitajPse();
+        }
     }
 }
