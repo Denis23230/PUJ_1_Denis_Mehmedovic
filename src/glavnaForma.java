@@ -6,6 +6,8 @@ import javax.swing.table.DefaultTableModel;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Updates;
 import org.bson.types.ObjectId;
+import java.io.FileWriter;
+import java.io.IOException;
 
 
 public class glavnaForma {
@@ -37,6 +39,7 @@ public class glavnaForma {
         azuriraj.addActionListener(e -> azurirajPsa());
         obrisi.addActionListener(e -> obrisiPsa());
         udomi.addActionListener(e -> udomiPsa());
+        export.addActionListener(e -> izveziCSV());
         tabela.getSelectionModel().addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && tabela.getSelectedRow() != -1) {
                 popuniPoljaIzTabele();
@@ -215,5 +218,40 @@ public class glavnaForma {
         textField2.setText("");
         textField3.setText("");
         ucitajPse();
+    }
+    private void izveziCSV() {
+        int uSklonistu = 0;
+        int udomljeni = 0;
+        int naLijecenju = 0;
+        int mali = 0;
+        int srednji = 0;
+        int veliki = 0;
+
+        for (Document doc : MongoKonekcija.getPsiCollection().find()) {
+            String s = doc.getString("status");
+            String v = doc.getString("velicina");
+
+            if ("U skloništu".equals(s)) uSklonistu++;
+            else if ("Udomljen".equals(s)) udomljeni++;
+            else if ("Na liječenju".equals(s)) naLijecenju++;
+
+            if ("Mali".equals(v)) mali++;
+            else if ("Srednji".equals(v)) srednji++;
+            else if ("Veliki".equals(v)) veliki++;
+        }
+
+        try (FileWriter writer = new FileWriter("izvjestaj.csv")) {
+            writer.write("Kategorija,Broj pasa\n");
+            writer.write("U skloništu," + uSklonistu + "\n");
+            writer.write("Udomljen," + udomljeni + "\n");
+            writer.write("Na liječenju," + naLijecenju + "\n");
+            writer.write("Mali," + mali + "\n");
+            writer.write("Srednji," + srednji + "\n");
+            writer.write("Veliki," + veliki + "\n");
+
+            JOptionPane.showMessageDialog(glavniPanel, "Izvještaj je uspješno izvezen u izvjestaj.csv!");
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(glavniPanel, "Greška pri izvozu izvještaja!");
+        }
     }
 }
