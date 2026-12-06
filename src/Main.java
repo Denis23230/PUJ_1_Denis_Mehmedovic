@@ -7,5 +7,8 @@ public class Main {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.pack();
         frame.setVisible(true);
+        frame.setSize(850, 550);
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
     }
 }

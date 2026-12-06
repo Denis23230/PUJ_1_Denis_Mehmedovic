@@ -34,6 +34,7 @@ public class glavnaForma {
         popuniComboBoxove();
         postaviTabelu();
         ucitajPse();
+        uljepsajIzgled();
 
         dodaj.addActionListener(e -> dodajPsa());
         azuriraj.addActionListener(e -> azurirajPsa());
@@ -71,6 +72,19 @@ public class glavnaForma {
             }
         };
         tabela.setModel(tableModel);
+    }
+
+    private void uljepsajIzgled() {
+        glavniPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        tabela.setRowHeight(26);
+        tabela.getTableHeader().setFont(tabela.getTableHeader().getFont().deriveFont(java.awt.Font.BOLD));
+
+        tabela.getColumnModel().getColumn(0).setPreferredWidth(180);
+        tabela.getColumnModel().getColumn(1).setPreferredWidth(110);
+        tabela.getColumnModel().getColumn(2).setPreferredWidth(60);
+        tabela.getColumnModel().getColumn(3).setPreferredWidth(170);
+        tabela.getColumnModel().getColumn(4).setPreferredWidth(110);
+        tabela.getColumnModel().getColumn(5).setPreferredWidth(90);
     }
 
     private void ucitajPse() {
